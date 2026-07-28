@@ -283,7 +283,7 @@
                                 <p class="text-[11px] font-bold text-gray-700 dark:text-white uppercase w-full text-center break-all"
                                     x-text="formTambahMateri.uploadType === 'video' ? formTambahMateri.file.name : 'Upload Video'">
                                 </p>
-                                <p class="text-[9px] text-gray-400 mt-1">MP4, MOV (Max 50MB)</p>
+                                <p class="text-[9px] text-gray-400 mt-1">MP4, MOV (Max {{ round(config('upload.materi_video_max_kb') / 1024) }}MB)</p>
                             </label>
                             <label
                                 :class="formTambahMateri.uploadType === 'video' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'"
@@ -296,17 +296,43 @@
                                 <p class="text-[11px] font-bold text-gray-700 dark:text-white uppercase w-full text-center break-all"
                                     x-text="formTambahMateri.uploadType === 'doc' ? formTambahMateri.file.name : 'Upload Dokumen'">
                                 </p>
-                                <p class="text-[9px] text-gray-400 mt-1">PDF, PPT (Max 10MB)</p>
+                                <p class="text-[9px] text-gray-400 mt-1">PDF, PPT (Max {{ round(config('upload.materi_doc_max_kb') / 1024) }}MB)</p>
                             </label>
                         </div>
 
+                        {{-- Progress Upload --}}
+                        <div x-show="uploadStatus !== ''" x-transition class="space-y-2">
+                            <div class="w-full bg-gray-100 dark:bg-slate-800 rounded-full h-2 overflow-hidden">
+                                <div class="h-2 rounded-full transition-all duration-300"
+                                    :class="uploadStatus === 'error' ? 'bg-red-500' :
+                                            uploadStatus === 'done'  ? 'bg-emerald-500' :
+                                            uploadStatus === 'assembling' ? 'bg-amber-500 animate-pulse' : 'bg-blue-500'"
+                                    :style="'width: ' + uploadProgress + '%'"></div>
+                            </div>
+                            <div class="flex justify-between items-center">
+                                <span class="text-[11px] font-semibold"
+                                    :class="uploadStatus === 'error' ? 'text-red-500' :
+                                            uploadStatus === 'done'  ? 'text-emerald-600 dark:text-emerald-400' :
+                                            'text-blue-500'"
+                                    x-text="uploadStatus === 'uploading'   ? 'Mengunggah... ' + uploadProgress + '%' :
+                                             uploadStatus === 'assembling' ? 'Memproses file di server...' :
+                                             uploadStatus === 'done'       ? '✓ Upload selesai!' :
+                                             uploadStatus === 'error'      ? '✗ Upload gagal' : ''"></span>
+                                <span class="text-[10px] text-gray-400"
+                                    x-text="uploadStatus === 'uploading' && uploadSpeed
+                                             ? uploadSpeed + (uploadETA ? ' · ' + uploadETA : '') : ''"></span>
+                            </div>
+                        </div>
+
                         <div class="flex flex-col sm:flex-row justify-end gap-3 pt-4">
-                            <button @click="openTambahMateri = false" type="button"
-                                class="w-full sm:w-auto px-8 py-2.5 border dark:border-slate-700 text-gray-500 dark:text-white font-bold rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition text-xs">Batal</button>
+                            <button @click="openTambahMateri = false" type="button" :disabled="isSubmitting"
+                                class="w-full sm:w-auto px-8 py-2.5 border dark:border-slate-700 text-gray-500 dark:text-white font-bold rounded-lg hover:bg-gray-50 dark:hover:bg-slate-800 transition text-xs disabled:opacity-50">Batal</button>
                             <button type="submit" :disabled="isSubmitting || !formTambahMateri.file"
-                                :class="!formTambahMateri.file ? 'opacity-50 cursor-not-allowed' : ''"
-                                class="w-full sm:w-auto px-8 py-2.5 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition text-xs active:scale-95">Unggah
-                                Materi</button>
+                                :class="(!formTambahMateri.file || isSubmitting) ? 'opacity-50 cursor-not-allowed' : ''"
+                                class="w-full sm:w-auto px-8 py-2.5 bg-blue-600 text-white font-bold rounded-lg hover:bg-blue-700 transition text-xs active:scale-95">
+                                <span x-show="!isSubmitting">Unggah Materi</span>
+                                <span x-show="isSubmitting" class="flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin"></i> Mengunggah...</span>
+                            </button>
                         </div>
                     </form>
                 </div>
@@ -356,7 +382,7 @@
                                 <p class="text-[11px] font-bold text-gray-700 dark:text-white uppercase w-full text-center break-all"
                                     x-text="selectedMateri.uploadType === 'video' ? selectedMateri.file.name : 'Ganti Video'">
                                 </p>
-                                <p class="text-[9px] text-gray-400 mt-1">Kosongkan jika tidak ingin ganti</p>
+                                <p class="text-[9px] text-gray-400 mt-1">MP4, MOV (Max {{ round(config('upload.materi_video_max_kb') / 1024) }}MB)</p>
                             </label>
                             <label
                                 :class="selectedMateri.uploadType === 'video' ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'"
@@ -369,7 +395,7 @@
                                 <p class="text-[11px] font-bold text-gray-700 dark:text-white uppercase w-full text-center break-all"
                                     x-text="selectedMateri.uploadType === 'doc' ? selectedMateri.file.name : 'Ganti Dokumen'">
                                 </p>
-                                <p class="text-[9px] text-gray-400 mt-1">Kosongkan jika tidak ingin ganti</p>
+                                <p class="text-[9px] text-gray-400 mt-1">PDF, PPT (Max {{ round(config('upload.materi_doc_max_kb') / 1024) }}MB)</p>
                             </label>
                         </div>
 
@@ -687,6 +713,13 @@
                 formTambahMateri: { judul: '', deskripsi: '', file: null, uploadType: null },
                 selectedMateri: { id: '', judul: '', deskripsi: '', file: null, uploadType: null },
 
+                // State progress upload
+                uploadProgress: 0,
+                uploadStatus: '',   // '' | 'uploading' | 'assembling' | 'done' | 'error'
+                uploadSpeed: '',
+                uploadETA: '',
+                CHUNK_SIZE: {{ config('upload.chunk_size_bytes') }},
+
                 formTambahKuis: {
                     judul: '',
                     waktu_pengerjaan: '',
@@ -775,36 +808,104 @@
                 },
 
                 async submitTambahSubMateri() {
-                    // Validasi file wajib diisi
                     if (!this.formTambahMateri.file) {
-                        Toast.fire({ 
-                            icon: 'warning', 
-                            title: 'File Belum Dipilih', 
-                            text: 'Mohon pilih file materi terlebih dahulu (Video atau Dokumen).' 
-                        });
+                        Toast.fire({ icon: 'warning', title: 'File Belum Dipilih',
+                            text: 'Mohon pilih file materi terlebih dahulu (Video atau Dokumen).' });
                         return;
                     }
 
-                    this.isSubmitting = true;
-                    let formData = new FormData();
-                    formData.append('judul', this.formTambahMateri.judul);
-                    formData.append('deskripsi', this.formTambahMateri.deskripsi || '');
-                    if (this.formTambahMateri.file) formData.append('file_materi', this.formTambahMateri.file);
+                    const file        = this.formTambahMateri.file;
+                    const totalChunks = Math.ceil(file.size / this.CHUNK_SIZE);
+                    const uploadId    = Date.now() + '_' + Math.random().toString(36).slice(2, 9);
+                    const token       = localStorage.getItem('token');
+
+                    this.isSubmitting   = true;
+                    this.uploadProgress = 0;
+                    this.uploadStatus   = 'uploading';
+                    this.uploadSpeed    = '';
+                    this.uploadETA      = '';
+
+                    const startTime = Date.now();
 
                     try {
-                        const response = await fetch(`/api/admin/manajemen-pelatihan/content/${this.materiId}/sub-materi`, {
-                            method: 'POST',
-                            headers: { 'Accept': 'application/json', 'Authorization': 'Bearer ' + localStorage.getItem('token') },
-                            body: formData
-                        });
-                        const res = await response.json();
-                        if (res.success) {
-                            Toast.fire({ icon: 'success', title: 'Berhasil', text: res.message || 'Materi berhasil diunggah!' });
-                            this.openTambahMateri = false;
-                            this.fetchData();
-                        } else { Toast.fire({ icon: 'error', title: 'Gagal', text: res.message || 'Gagal mengunggah materi.' }); }
-                    } catch (e) { console.error(e); }
-                    this.isSubmitting = false;
+                        // ── 1. Kirim chunk satu per satu ──────────────────────────
+                        for (let i = 0; i < totalChunks; i++) {
+                            const start = i * this.CHUNK_SIZE;
+                            const blob  = file.slice(start, start + this.CHUNK_SIZE);
+                            const fd    = new FormData();
+                            fd.append('chunk',        blob, file.name);
+                            fd.append('chunk_index',  i);
+                            fd.append('total_chunks', totalChunks);
+                            fd.append('upload_id',    uploadId);
+                            fd.append('filename',     file.name);
+
+                            const res = await fetch('/api/admin/manajemen-pelatihan/sub-materi/chunk', {
+                                method: 'POST',
+                                headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' },
+                                body: fd
+                            });
+                            if (!res.ok) {
+                                const err = await res.json().catch(() => ({}));
+                                throw new Error(err.message || 'Chunk ' + i + ' gagal dikirim.');
+                            }
+
+                            // Hitung progress, speed dan ETA
+                            const pct      = Math.min(Math.round(((i + 1) / totalChunks) * 90), 90);
+                            const elapsed  = (Date.now() - startTime) / 1000;
+                            const uploaded = Math.min((i + 1) * this.CHUNK_SIZE, file.size);
+                            const speed    = elapsed > 0 ? uploaded / elapsed : 0;
+                            const remaining = speed > 0 ? (file.size - uploaded) / speed : 0;
+
+                            this.uploadProgress = pct;
+                            this.uploadSpeed    = speed > 0
+                                ? (speed / 1024 / 1024).toFixed(1) + ' MB/s' : '';
+                            this.uploadETA      = remaining > 1
+                                ? '~' + Math.ceil(remaining) + ' detik' : '';
+                        }
+
+                        // ── 2. Assembly di server ──────────────────────────────────
+                        this.uploadStatus   = 'assembling';
+                        this.uploadProgress = 95;
+                        this.uploadSpeed    = '';
+                        this.uploadETA      = '';
+
+                        const fdAssemble = new FormData();
+                        fdAssemble.append('upload_id',    uploadId);
+                        fdAssemble.append('filename',     file.name);
+                        fdAssemble.append('total_chunks', totalChunks);
+                        fdAssemble.append('judul',        this.formTambahMateri.judul);
+                        fdAssemble.append('deskripsi',    this.formTambahMateri.deskripsi || '');
+
+                        const assembleRes = await fetch(
+                            '/api/admin/manajemen-pelatihan/content/' + this.materiId + '/sub-materi/assemble',
+                            {
+                                method: 'POST',
+                                headers: { 'Authorization': 'Bearer ' + token, 'Accept': 'application/json' },
+                                body: fdAssemble
+                            }
+                        );
+                        const result = await assembleRes.json();
+                        if (!result.success) throw new Error(result.message || 'Assembly gagal.');
+
+                        this.uploadProgress = 100;
+                        this.uploadStatus   = 'done';
+                        Toast.fire({ icon: 'success', title: 'Berhasil', text: 'Materi berhasil diunggah!' });
+                        this.openTambahMateri = false;
+                        this.fetchData();
+
+                    } catch (err) {
+                        console.error(err);
+                        this.uploadStatus = 'error';
+                        Toast.fire({ icon: 'error', title: 'Gagal Upload', text: err.message });
+                    } finally {
+                        this.isSubmitting = false;
+                        setTimeout(() => {
+                            this.uploadProgress = 0;
+                            this.uploadStatus   = '';
+                            this.uploadSpeed    = '';
+                            this.uploadETA      = '';
+                        }, 3000);
+                    }
                 },
 
                 prepareEditMateri(item) {

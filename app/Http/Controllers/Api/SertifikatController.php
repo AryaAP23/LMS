@@ -28,10 +28,10 @@ class SertifikatController extends Controller
     {
         try {
             $request->validate([
-                'name' => 'required|string|max:255',
-                'jabatan' => 'required|string|max:255',
-                'nip' => 'required|string|max:255',
-                'file_ttd' => 'nullable|image|mimes:png,jpg,jpeg|max:2048'
+                'name'     => 'required|string|max:255',
+                'jabatan'  => 'required|string|max:255',
+                'nip'      => 'required|string|max:255',
+                'file_ttd' => 'nullable|image|mimes:png,jpg,jpeg|max:' . config('upload.ttd_max_kb')
             ]);
 
             $direktur = \App\Models\Direktur::first();
@@ -629,14 +629,17 @@ class SertifikatController extends Controller
 
     public function uploadSertifikatEksternal(Request $request)
     {
+        $sertifikatMaxKb = config('upload.sertifikat_max_kb');
+        $sertifikatMaxMb = round($sertifikatMaxKb / 1024);
+
         $request->validate([
-            'judul' => 'required|string|max:255',
-            'file_sertifikat' => 'required|file|mimes:pdf|max:5120',
+            'judul'           => 'required|string|max:255',
+            'file_sertifikat' => 'required|file|mimes:pdf|max:' . $sertifikatMaxKb,
         ], [
-            'judul.required' => 'Judul sertifikat wajib diisi.',
-            'file_sertifikat.required' => 'File sertifikat wajib diunggah.',
-            'file_sertifikat.mimes' => 'Format file sertifikat harus berupa PDF.',
-            'file_sertifikat.max' => 'Ukuran file sertifikat maksimal adalah 5MB.',
+            'judul.required'              => 'Judul sertifikat wajib diisi.',
+            'file_sertifikat.required'    => 'File sertifikat wajib diunggah.',
+            'file_sertifikat.mimes'       => 'Format file sertifikat harus berupa PDF.',
+            'file_sertifikat.max'         => "Ukuran file sertifikat maksimal adalah {$sertifikatMaxMb}MB.",
         ]);
 
         try {

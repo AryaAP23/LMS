@@ -75,7 +75,7 @@ class ManajemenPelatihanController extends Controller
             'tanggal_upload' => 'required|date',
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_upload',
             'kategori_id' => 'required|exists:kategoris,kategori_id',
-            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:' . config('upload.thumbnail_max_kb'),
             'unit_kerja_ids' => 'nullable|string',
             'jenis_tenaga_ids' => 'nullable|string',
             'nomor_surat' => 'nullable|string|max:255',
@@ -129,7 +129,7 @@ class ManajemenPelatihanController extends Controller
             'tanggal_upload' => 'required|date',
             'tanggal_selesai' => 'required|date|after_or_equal:tanggal_upload',
             'kategori_id' => 'required|exists:kategoris,kategori_id',
-            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:3072',
+            'thumbnail' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:' . config('upload.thumbnail_max_kb'),
             'unit_kerja_ids' => 'nullable|string',
             'jenis_tenaga_ids' => 'nullable|string',
             'nomor_surat' => 'nullable|string|max:255',
@@ -407,32 +407,37 @@ class ManajemenPelatihanController extends Controller
 
     public function storeSubMateri(Request $request, $materiId)
     {
+        $videoMaxKb = config('upload.materi_video_max_kb');
+        $docMaxKb   = config('upload.materi_doc_max_kb');
+        $videoMaxMb = round($videoMaxKb / 1024);
+        $docMaxMb   = round($docMaxKb / 1024);
+
         $request->validate([
-            'judul'     => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
+            'judul'      => 'required|string|max:255',
+            'deskripsi'  => 'nullable|string',
             'file_materi' => [
                 'required',
                 'file',
-                function ($attribute, $value, $fail) {
-                    $ext = strtolower($value->getClientOriginalExtension());
+                function ($attribute, $value, $fail) use ($videoMaxKb, $docMaxKb, $videoMaxMb, $docMaxMb) {
+                    $ext  = strtolower($value->getClientOriginalExtension());
                     $size = $value->getSize() / 1024; // dalam KB
 
                     $videoExt = ['mp4', 'mov', 'avi', 'mkv'];
 
                     if (in_array($ext, $videoExt)) {
-                        if ($size > 51200) { // 50MB = 51200 KB
-                            $fail('Ukuran file video terlalu besar, maksimal 10MB.');
+                        if ($size > $videoMaxKb) {
+                            $fail("Ukuran file video terlalu besar, maksimal {$videoMaxMb}MB.");
                         }
                     } else {
-                        if ($size > 10240) { // 10MB = 10240 KB
-                            $fail('Ukuran file dokumen terlalu besar, maksimal 10MB.');
+                        if ($size > $docMaxKb) {
+                            $fail("Ukuran file dokumen terlalu besar, maksimal {$docMaxMb}MB.");
                         }
                     }
                 },
             ],
         ], [
             'file_materi.required' => 'File materi wajib diisi/diunggah.',
-            'judul.required' => 'Judul materi wajib diisi.',
+            'judul.required'       => 'Judul materi wajib diisi.',
         ]);
 
 
@@ -468,25 +473,30 @@ class ManajemenPelatihanController extends Controller
 
     public function updateSubMateri(Request $request, $id)
     {
+        $videoMaxKb = config('upload.materi_video_max_kb');
+        $docMaxKb   = config('upload.materi_doc_max_kb');
+        $videoMaxMb = round($videoMaxKb / 1024);
+        $docMaxMb   = round($docMaxKb / 1024);
+
         $request->validate([
-            'judul' => 'required|string|max:255',
-            'deskripsi' => 'nullable|string',
+            'judul'      => 'required|string|max:255',
+            'deskripsi'  => 'nullable|string',
             'file_materi' => [
                 'nullable',
                 'file',
-                function ($attribute, $value, $fail) {
-                    $ext = strtolower($value->getClientOriginalExtension());
+                function ($attribute, $value, $fail) use ($videoMaxKb, $docMaxKb, $videoMaxMb, $docMaxMb) {
+                    $ext  = strtolower($value->getClientOriginalExtension());
                     $size = $value->getSize() / 1024; // dalam KB
 
                     $videoExt = ['mp4', 'mov', 'avi', 'mkv'];
 
                     if (in_array($ext, $videoExt)) {
-                        if ($size > 10240) { // 10MB
-                            $fail('Ukuran file video terlalu besar, maksimal 10MB.');
+                        if ($size > $videoMaxKb) {
+                            $fail("Ukuran file video terlalu besar, maksimal {$videoMaxMb}MB.");
                         }
                     } else {
-                        if ($size > 5120) { // 5MB
-                            $fail('Ukuran file dokumen terlalu besar, maksimal 5MB.');
+                        if ($size > $docMaxKb) {
+                            $fail("Ukuran file dokumen terlalu besar, maksimal {$docMaxMb}MB.");
                         }
                     }
                 },
@@ -696,7 +706,7 @@ class ManajemenPelatihanController extends Controller
      */
     public static function autoCleanTrash()
     {
-        $cutoff = now()->subDays(30);
+        $cutoff     = now()->subDays(30);
         $oldTrashed = Materi::onlyTrashed()
             ->with(['subMateris', 'postTests.soals'])
             ->where('deleted_at', '<=', $cutoff)
@@ -772,15 +782,146 @@ class ManajemenPelatihanController extends Controller
     {
         try {
             LogAktivitas::create([
-                'user_id' => auth()->id(),
-                'tipe' => $tipe,
-                'tabel' => $tabel,
+                'user_id'    => auth()->id(),
+                'tipe'       => $tipe,
+                'tabel'      => $tabel,
                 'subject_id' => $subjectId,
-                'perubahan' => $perubahan,
+                'perubahan'  => $perubahan,
                 'ip_address' => $request->ip(),
             ]);
         } catch (\Exception $e) {
             Log::error('Log Aktivitas Gagal: ' . $e->getMessage());
         }
     }
+
+    // =========================================================================
+    // CHUNKED UPLOAD
+    // =========================================================================
+
+    /**
+     * Menerima satu chunk file dan menyimpannya sementara.
+     * POST /api/admin/manajemen-pelatihan/sub-materi/chunk
+     */
+    public function storeChunk(Request $request)
+    {
+        $request->validate([
+            'chunk'        => 'required|file',
+            'chunk_index'  => 'required|integer|min:0',
+            'total_chunks' => 'required|integer|min:1',
+            'upload_id'    => 'required|string|max:128',
+            'filename'     => 'required|string|max:255',
+        ]);
+
+        $uploadId   = preg_replace('/[^a-zA-Z0-9_\-]/', '', $request->upload_id);
+        $chunkIndex = (int) $request->chunk_index;
+        $chunkDir   = storage_path('app/' . config('upload.chunk_dir') . '/' . $uploadId);
+
+        if (!is_dir($chunkDir)) {
+            mkdir($chunkDir, 0755, true);
+        }
+
+        $request->file('chunk')->move($chunkDir, "chunk_{$chunkIndex}");
+
+        Log::info("[ChunkedUpload] Chunk {$chunkIndex}/{$request->total_chunks} diterima. upload_id={$uploadId}");
+
+        return response()->json([
+            'success' => true,
+            'message' => "Chunk {$chunkIndex} diterima.",
+        ]);
+    }
+
+    /**
+     * Assembly semua chunk menjadi file final dan simpan ke storage.
+     * POST /api/admin/manajemen-pelatihan/content/{materiId}/sub-materi/assemble
+     */
+    public function assembleSubMateri(Request $request, $materiId)
+    {
+        $request->validate([
+            'upload_id'    => 'required|string|max:128',
+            'filename'     => 'required|string|max:255',
+            'total_chunks' => 'required|integer|min:1',
+            'judul'        => 'required|string|max:255',
+            'deskripsi'    => 'nullable|string',
+        ]);
+
+        $uploadId    = preg_replace('/[^a-zA-Z0-9_\-]/', '', $request->upload_id);
+        $totalChunks = (int) $request->total_chunks;
+        $chunkDir    = storage_path('app/' . config('upload.chunk_dir') . '/' . $uploadId);
+
+        // Verifikasi semua chunk hadir
+        for ($i = 0; $i < $totalChunks; $i++) {
+            if (!file_exists("{$chunkDir}/chunk_{$i}")) {
+                return response()->json([
+                    'success' => false,
+                    'message' => "Chunk {$i} tidak ditemukan. Upload mungkin tidak lengkap.",
+                ], 422);
+            }
+        }
+
+        // Tentukan ekstensi & folder tujuan
+        $originalName = basename($request->filename);
+        $ext          = strtolower(pathinfo($originalName, PATHINFO_EXTENSION));
+        $videoExt     = ['mp4', 'mov', 'avi', 'mkv'];
+        $folder       = in_array($ext, $videoExt) ? 'materi/Video'
+                      : (in_array($ext, ['ppt', 'pptx']) ? 'materi/PPT' : 'materi/PDF');
+
+        // Assembly ke file temp
+        $tmpPath = "{$chunkDir}/assembled.{$ext}";
+        $out     = fopen($tmpPath, 'wb');
+        for ($i = 0; $i < $totalChunks; $i++) {
+            $in = fopen("{$chunkDir}/chunk_{$i}", 'rb');
+            stream_copy_to_stream($in, $out);
+            fclose($in);
+        }
+        fclose($out);
+
+        // Validasi ukuran file hasil assembly via config
+        $fileSizeKb = filesize($tmpPath) / 1024;
+        $maxKb      = in_array($ext, $videoExt)
+            ? config('upload.materi_video_max_kb')
+            : config('upload.materi_doc_max_kb');
+        $maxMb      = round($maxKb / 1024);
+
+        if ($fileSizeKb > $maxKb) {
+            array_map('unlink', glob("{$chunkDir}/*"));
+            rmdir($chunkDir);
+            return response()->json([
+                'success' => false,
+                'message' => "Ukuran file melebihi batas maksimal {$maxMb}MB.",
+            ], 422);
+        }
+
+        // Simpan ke storage (MinIO / local)
+        $uniqueName = uniqid() . '_' . $originalName;
+        $storedPath = $folder . '/' . $uniqueName;
+        Storage::disk(config('filesystems.default', 'local'))
+               ->put($storedPath, fopen($tmpPath, 'r'));
+
+        // Cleanup chunk sementara
+        array_map('unlink', glob("{$chunkDir}/*"));
+        rmdir($chunkDir);
+
+        // Simpan ke database
+        $materi = Materi::find($materiId);
+        if (!$materi) {
+            return response()->json(['success' => false, 'message' => 'Data pelatihan tidak ditemukan.'], 404);
+        }
+        $existingCount = $materi->subMateris->count() + $materi->postTests->count();
+
+        SubMateri::create([
+            'materi_id'         => $materiId,
+            'judul'             => $request->judul,
+            'deskripsi'         => $request->deskripsi,
+            'file_materi'       => $storedPath,
+            'urutan_sub_materi' => $existingCount + 1,
+        ]);
+
+        $this->logActivity($request, 'Insert', 'sub_materis', null,
+            "Menambah materi baru (chunked): [{$request->judul}]");
+
+        Log::info("[ChunkedUpload] Assembly selesai. file={$storedPath}");
+
+        return response()->json(['success' => true, 'message' => 'Materi berhasil diunggah!']);
+    }
 }
+

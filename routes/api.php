@@ -200,6 +200,10 @@ Route::middleware($apiAuthMiddleware)->group(function () {
             Route::put('/sub-materi/{id}', [ManajemenPelatihanController::class, 'updateSubMateri']);
             Route::delete('/sub-materi/{id}', [ManajemenPelatihanController::class, 'destroySubMateri']);
 
+            // Chunked upload routes
+            Route::post('/sub-materi/chunk', [ManajemenPelatihanController::class, 'storeChunk']);
+            Route::post('/content/{id}/sub-materi/assemble', [ManajemenPelatihanController::class, 'assembleSubMateri']);
+
             Route::post('/content/{id}/quiz', [ManajemenPelatihanController::class, 'storePostTest']);
             Route::put('/post-test/{id}', [ManajemenPelatihanController::class, 'updatePostTest']);
             Route::delete('/post-test/{id}', [ManajemenPelatihanController::class, 'destroyPostTest']);

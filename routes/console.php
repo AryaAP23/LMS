@@ -14,6 +14,9 @@ Schedule::call(function () {
     \App\Http\Controllers\Api\ManajemenPelatihanController::autoCleanTrash();
 })->daily()->description('Auto-delete trashed pelatihan older than 30 days');
 
+// Auto-cleanup: Bersihkan folder chunk upload yang tidak selesai / kedaluwarsa
+Schedule::command('chunks:clean')->daily()->description('Clean up expired chunk upload folders');
+
 // Dynamic Backup Schedule
 try {
     if (Schema::hasTable('backup_settings')) {
