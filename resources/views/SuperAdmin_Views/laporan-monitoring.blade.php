@@ -318,15 +318,15 @@
                                             <td class="py-4 px-6">
                                                 <div class="flex items-center gap-3">
                                                     <div
-                                                        class="w-8 h-8 bg-gray-100 dark:bg-slate-700 rounded-lg flex items-center justify-center font-bold text-gray-400 dark:text-white text-[10px] border border-gray-200 dark:border-slate-600 uppercase" x-text="item.nama ? item.nama.substring(0, 2) : '??'">
+                                                        class="w-8 h-8 bg-gray-100 dark:bg-slate-700 rounded-lg flex items-center justify-center font-bold text-gray-400 dark:text-white text-[10px] border border-gray-200 dark:border-slate-600 uppercase" x-text="item.name ? item.name.substring(0, 2) : '??'">
                                                     </div>
                                                     <div class="truncate max-w-[150px]">
-                                                        <p class="font-bold text-gray-800 dark:text-white truncate" x-text="item.nama || '-'"></p>
-                                                        <p class="text-[10px] text-gray-400 dark:text-gray-300 italic" x-text="item.nik || '-'"></p>
+                                                        <p class="font-bold text-gray-800 dark:text-white truncate" x-text="item.name || '-'"></p>
+                                                        <p class="text-[10px] text-gray-400 dark:text-gray-300 italic" x-text="item.nip || '-'"></p>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td class="py-4 px-4 text-gray-500 dark:text-gray-200" x-text="(item.user && item.user.unit_kerjas && item.user.unit_kerjas.length > 0) ? item.user.unit_kerjas.map(u => u.unit_name).join(', ') : '-'"></td>
+                                            <td class="py-4 px-4 text-gray-500 dark:text-gray-200" x-text="(item.unit_kerjas && item.unit_kerjas.length > 0) ? item.unit_kerjas.map(u => u.unit_name).join(', ') : '-'"></td>
                                             <td class="py-4 px-4 text-center">
                                                 <span class="inline-flex items-center gap-1 bg-indigo-50 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400 text-[10px] font-bold px-2.5 py-1 rounded-full border border-indigo-100 dark:border-indigo-800">
                                                     <span x-text="item.jumlah_sertifikat"></span>
