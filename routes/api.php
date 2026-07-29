@@ -159,16 +159,18 @@ Route::middleware($apiAuthMiddleware)->group(function () {
         // Route::get('/generate/{userId}/{materiId}', [SertifikatController::class, 'generateUserSertifikat'])->name('api.sertifikat.generate');
         Route::prefix('sertifikat')->group(function () {
             Route::get('/generate/{userId}/{materiId}', [SertifikatController::class, 'generateUserSertifikat']);
+            // Fix Bug #2: Pindah dari role:admin-only agar SuperAdmin juga bisa approve/tolak
+            Route::post('/validasi/{userId}/{materiId}', [SertifikatController::class, 'processValidasi']);
         });
     });
 
     Route::middleware(['role:admin', 'no.impersonate'])->prefix('admin')->group(function () {
-        // Kelola Tanda Tangan / Sertifikat
+        // Kelola Tanda Tangan / Sertifikat (khusus Admin)
         Route::prefix('sertifikat')->group(function () {
             Route::get('/direktur', [SertifikatController::class, 'getDirektur']);
             Route::post('/direktur', [SertifikatController::class, 'updateDirektur']);
             Route::get('/preview', [SertifikatController::class, 'previewSertifikat']);
-            Route::post('/validasi/{userId}/{materiId}', [SertifikatController::class, 'processValidasi']);
+            // Note: Route POST /validasi dipindah ke grup shared super_admin,admin di atas
         });
         Route::post('/sertifikat-eksternal/verifikasi/{sertifikatEksternalId}', [LaporanMonitoringController::class, 'verifikasiSertifikatEksternal']);
     });

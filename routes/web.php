@@ -136,7 +136,7 @@ Route::middleware($authMiddleware)->group(function () {
 
             Route::get('/validasi-pelatihan/{sertifikatEksternalId}', [\App\Http\Controllers\Api\LaporanMonitoringController::class, 'showReviewPelatihan'])->name('admin.review-pelatihan');
             
-            Route::get('/verifikasi-pelatihan/{userId}/{materiId}', [\App\Http\Controllers\Api\SertifikatController::class, 'showValidasi'])->name('admin.validasi-pelatihan');
+            // Note: Route verifikasi-pelatihan (internal) dipindah ke grup shared super_admin,admin
         });
     });
 
@@ -154,7 +154,8 @@ Route::middleware($authMiddleware)->group(function () {
         Route::get('/sertifikat-eksternal/{userId}/export/excel', [\App\Http\Controllers\Api\LaporanMonitoringController::class, 'exportSertifikatEksternalExcel'])->name('sertifikat.eksternal.export.excel');
         Route::get('/sertifikat-eksternal/{userId}/export/pdf', [\App\Http\Controllers\Api\LaporanMonitoringController::class, 'exportSertifikatEksternalPdf'])->name('sertifikat.eksternal.export.pdf');
 
-        // Validasi Pelatihan
+        // Fix Bug #1: Pindah ke sini agar SuperAdmin dan Admin sama-sama bisa akses halaman validasi sertifikat internal
+        Route::get('/verifikasi-pelatihan/{userId}/{materiId}', [\App\Http\Controllers\Api\SertifikatController::class, 'showValidasi'])->name('shared.validasi-pelatihan');
     });
 
     Route::middleware('role:admin,teacher')->group(function () {

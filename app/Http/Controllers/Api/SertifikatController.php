@@ -580,17 +580,18 @@ class SertifikatController extends Controller
                 $path = 'materi/Sertifikat/Generate/' . $fileName;
                 Storage::disk(config('filesystems.default', 'local'))->put($path, $pdf->output());
                 
-                if ($sertifikat->status !== 'Disetujui') {
-                    if ($user && $materi) {
-                        $user->total_jpl += $materi->jam_pelajaran;
-                        $user->save();
-                    }
-                }
+                // Hanya tambah JPL jika sebelumnya belum berstatus 'Disetujui' (mencegah duplikasi)
+                $wasNotApproved = $sertifikat->status !== 'Disetujui';
 
                 $sertifikat->status = 'Disetujui';
                 $sertifikat->deskripsi = $request->input('deskripsi');
                 $sertifikat->image_path = $path;
                 $sertifikat->save();
+
+                if ($wasNotApproved && $user && $materi) {
+                    $user->total_jpl += $materi->jam_pelajaran;
+                    $user->save();
+                }
                 
                 return response()->json([
                     'success' => true,

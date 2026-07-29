@@ -313,11 +313,11 @@
             },
 
             async submitValidasi(action) {
-                if (!this.nomor_surat.trim()) {
+                if (action === 'setuju' && !this.nomor_surat.trim()) {
                     Toast.fire({
                         icon: 'error',
                         title: 'Error',
-                        text: 'Nomor sertifikat wajib diisi sebelum menyimpan verifikasi.'
+                        text: 'Nomor sertifikat wajib diisi sebelum menyetujui sertifikat.'
                     });
                     return;
                 }
@@ -385,9 +385,9 @@
         try {
             const path = window.location.pathname;
             // jika path mengandung /admin/validasi-pelatihan/{userId}/{materiId}, sembunyikan id dari address bar
-            const re = /^\/admin\/validasi-pelatihan\/\d+\/\d+/;
+            const re = /^\/verifikasi-pelatihan\/\d+\/\d+/;
             if (re.test(path)) {
-                history.replaceState({}, '', '/validasi-pelatihan');
+                history.replaceState({}, '', '/laporan-monitoring');
             }
         } catch (e) {
             // jangan ganggu alur jika ada error kecil

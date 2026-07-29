@@ -267,8 +267,8 @@
                                                                 <i class="fa-solid fa-eye"></i>
                                                             </button>
                                                         </template>
-                                                        @if(auth()->check() && auth()->user()->hasRole('admin'))
-                                                            <a :href="`validasi-pelatihan/${report.user_id}/${report.materi_id}`" class="hover:text-emerald-600 transition"><i class="fa-solid fa-file-circle-check"></i></a>
+                                                        @if(auth()->check() && (auth()->user()->hasRole('admin') || auth()->user()->hasRole('super_admin')))
+                                                            <a :href="`verifikasi-pelatihan/${report.user_id}/${report.materi_id}`" class="hover:text-emerald-600 transition"><i class="fa-solid fa-file-circle-check"></i></a>
                                                         @endif
                                                     </div>
                                                 </template>
