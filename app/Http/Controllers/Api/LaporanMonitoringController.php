@@ -193,7 +193,7 @@ class LaporanMonitoringController extends Controller
      */
     public function showSertifikatEksternal($userId)
     {
-        $user = User::findOrFail($userId);
+        $user = User::with('unitKerjas')->findOrFail($userId);
         return view('SuperAdmin_Views.sertifikat-eksternal', compact('user'));
     }
 

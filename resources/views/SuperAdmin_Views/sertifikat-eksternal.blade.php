@@ -38,7 +38,11 @@
                             Sertifikat Eksternal: {{ $user->name }}
                         </h2>
                         <p class="text-xs lg:text-sm text-gray-500 dark:text-gray-200 transition-colors leading-relaxed">
-                            Daftar sertifikat eksternal yang dimiliki oleh <span class="font-bold">{{ $user->name }}</span> ({{ $user->nik }})
+                            Daftar sertifikat eksternal yang dimiliki oleh <span class="font-bold">{{ $user->name }}</span>
+                            &middot; NIP {{ $user->nip ?? '-' }}
+                            @if($user->unitKerjas->isNotEmpty())
+                                &middot; {{ $user->unitKerjas->pluck('unit_name')->join(', ') }}
+                            @endif
                         </p>
                     </div>
                 </div>
@@ -328,7 +332,7 @@
                     return;
                 }
                 this.selectedTitle = item.judul || 'Sertifikat';
-                this.pdfUrl = '{{ Storage::url('') }}' + item.image_path;
+                this.pdfUrl = '{{ Storage::url("") }}' + item.image_path;
                 this.openPdfViewer = true;
             }
         }));
