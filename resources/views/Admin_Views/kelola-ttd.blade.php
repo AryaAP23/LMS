@@ -198,7 +198,7 @@ function kelolaTtdData() {
                     this.form.jabatan = res.data.jabatan || '';
                     this.form.nip = res.data.nip || '';
                     if(res.data.ttd_path) {
-                        this.form.ttd_preview = '{{ Storage::url('') }}' + res.data.ttd_path;
+                        this.form.ttd_preview = '{{ Storage::url("") }}' + res.data.ttd_path;
                     }
                 }
             } catch(e) {
@@ -250,7 +250,7 @@ function kelolaTtdData() {
                 if(res.success) {
                     // Update preview path if newly uploaded
                     if (res.data && res.data.ttd_path) {
-                        this.form.ttd_preview = '{{ Storage::url('') }}' + res.data.ttd_path;
+                        this.form.ttd_preview = '{{ Storage::url("") }}' + res.data.ttd_path;
                     }
                     this.form.file_ttd = null; // Clear file after upload
                     Toast.fire({
