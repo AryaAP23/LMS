@@ -27,26 +27,53 @@
             {{-- Body --}}
             <div class="text-center w-full mt-4 flex-1 flex flex-col justify-center items-center">
                 <p class="font-bold text-gray-800 tracking-wider">
-                    RENR NCLEX AND CONTINUING EDUCATION (CME) Review Masters
+                    LEMBAGA PELATIHAN CITRA HUSADA
                 </p>
                 
                 <h1 class="font-normal text-[48px] text-[#0C5280] my-4 leading-none">
                     Certificate of Completion
                 </h1>
                 
-                <p class="text-[24px] text-gray-800 mb-6">
-                    {{ $user->name ?? 'Matthew Taylor' }}
+                <p class="text-[28px] font-bold text-gray-800 mb-2">
+                    {{ $namaUser ?? 'Nama Peserta' }}
+                </p>
+                
+                @php
+                    $unitKerja = 'Unit Kerja';
+                    if (isset($user) && $user) {
+                        $unitKerja = $user->unitKerjas->pluck('nama_unit_kerja')->join(', ') ?: 'Unit Kerja';
+                    }
+                    
+                    $nilaiStr = null;
+                    if (isset($progress) && $progress) {
+                        $nilai = \App\Models\SkorUser::where('progress_id', $progress->progress_id)->avg('skor');
+                        if ($nilai !== null) {
+                            $nilaiStr = number_format($nilai, 2);
+                        }
+                    }
+                @endphp
+
+                <p class="text-lg text-gray-600 mb-6 italic">
+                    Asal: {{ $unitKerja }}
                 </p>
                 
                 <div class="w-[750px] mx-auto text-center space-y-4">
-                    <p class="text-gray-700 max-w-[400px] mx-auto">
-                        has completed [hours] hours on topic title here online on Date [Date of Completion]
+                    <p class="text-gray-700 max-w-[500px] mx-auto text-lg">
+                        telah menyelesaikan pelatihan <strong>{{ $judulMateri ?? 'Judul Pelatihan' }}</strong>
                     </p>
                     <p class="text-gray-800 font-medium">
-                        The Topic consists of [hours] Continuity hours and includes the following:
+                        Diselesaikan pada tanggal: {{ $tanggalMateri ?? '-' }} <br>
+                        Total Durasi: {{ $durasi ?? '-' }}
                     </p>
-                    <p class="text-gray-500 text-sm px-10">
-                        Contract administrator - Types of claim - Claim Strategy - Delay analysis - The preliminaries to a claim - The essential elements to a successful claim - Responses - Claim preparation and presentation
+
+                    @if($nilaiStr)
+                    <p class="text-[#0C5280] font-bold text-xl mt-4">
+                        Nilai Akhir: {{ $nilaiStr }}
+                    </p>
+                    @endif
+                    
+                    <p class="text-gray-500 text-sm px-10 mt-2">
+                        Nomor Sertifikat: {{ $nomorSurat ?? '-' }}
                     </p>
                 </div>
             </div>
