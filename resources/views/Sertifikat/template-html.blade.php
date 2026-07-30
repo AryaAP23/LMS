@@ -8,6 +8,11 @@
     <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
     <style>
         body { font-family: 'Roboto', sans-serif; }
+        @media print {
+            body { background: white; margin: 0; padding: 0; }
+            .border-\[20px\] { border-width: 15px !important; }
+            @page { size: landscape; margin: 0; }
+        }
     </style>
 </head>
 <body class="bg-gray-100 flex justify-center items-center min-h-screen p-8">
@@ -96,5 +101,15 @@
         </div>
     </div>
 
+    {{-- Print Script --}}
+    <script>
+        // Automatically print if 'print=true' is in URL
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('print') === 'true') {
+            window.onload = function() {
+                window.print();
+            }
+        }
+    </script>
 </body>
 </html>

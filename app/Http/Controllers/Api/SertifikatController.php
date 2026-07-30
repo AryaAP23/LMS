@@ -232,33 +232,12 @@ class SertifikatController extends Controller
                     $materi->save();
                 }
                 
-                $namaMateri = $materi ? preg_replace('/[^A-Za-z0-9\-]/', '_', $materi->judul) : 'Materi';
-                $namaUser = $user ? preg_replace('/[^A-Za-z0-9\-]/', '_', $user->name) : 'User';
-                $tanggal = now()->format('Ymd');
-                
-                $fileName = "{$namaMateri}_{$namaUser}_{$tanggal}.pdf";
-                
-                $requestDepan = Request::create('/', 'GET', ['type' => 'depan']);
-                $viewDepan = $this->generateUserSertifikat($requestDepan, $user->user_id, $materi->materi_id);
-                $htmlDepan = $viewDepan->render();
-                
-                $requestBelakang = Request::create('/', 'GET', ['type' => 'belakang']);
-                $viewBelakang = $this->generateUserSertifikat($requestBelakang, $user->user_id, $materi->materi_id);
-                $htmlBelakang = $viewBelakang->render();
-                
-                $html = $htmlDepan . '<div style="page-break-before: always;"></div>' . $htmlBelakang;
-                
-                $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)->setPaper('a4', 'landscape');
-                
-                $path = 'materi/Sertifikat/Generate/' . $fileName;
-                Storage::disk(config('filesystems.default', 'local'))->put($path, $pdf->output());
-                
                 // Hanya tambah JPL jika sebelumnya belum berstatus 'Disetujui' (mencegah duplikasi)
                 $wasNotApproved = $sertifikat->status !== 'Disetujui';
 
                 $sertifikat->status = 'Disetujui';
                 $sertifikat->deskripsi = $request->input('deskripsi');
-                $sertifikat->image_path = $path;
+                $sertifikat->image_path = null; // Tidak lagi generate image/pdf di backend
                 $sertifikat->save();
 
                 if ($wasNotApproved && $user && $materi) {
@@ -297,8 +276,23 @@ class SertifikatController extends Controller
         $sertifikatsEksternal = \App\Models\SertifikatEksternal::where('user_id', $user->user_id)
             ->whereIn('status', ['Disetujui', 'Tidak Disetujui'])
             ->get();
+                    return view('page-sertif', compact('sertifikatsInternal', 'sertifikatsEksternal'));
+    }
+
+    public function viewUserSertifikat(\Illuminate\Http\Request $request, $materiId)
+    {
+        $userId = auth()->user()->user_id;
+        
+        $sertif = \App\Models\Sertifikat::where('user_id', $userId)
+            ->where('materi_id', $materiId)
+            ->where('status', 'Disetujui')
+            ->first();
             
-        return view('page-sertif', compact('sertifikatsInternal', 'sertifikatsEksternal'));
+        if (!$sertif) {
+            abort(404, 'Sertifikat tidak ditemukan atau belum disetujui.');
+        }
+
+        return $this->generateUserSertifikat($request, $userId, $materiId);
     }
 
     public function uploadSertifikatEksternal(Request $request)

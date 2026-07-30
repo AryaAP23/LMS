@@ -53,6 +53,7 @@ Route::middleware($authMiddleware)->group(function () {
         return view('hasil-kuis');
     });
     Route::get('/sertifikat', [\App\Http\Controllers\Api\SertifikatController::class, 'showUserSertifikat'])->name('sertifikat.index');
+    Route::get('/sertifikat/{materiId}/view', [\App\Http\Controllers\Api\SertifikatController::class, 'viewUserSertifikat'])->name('sertifikat.view');
     Route::post('/sertifikat/eksternal', [\App\Http\Controllers\Api\SertifikatController::class, 'uploadSertifikatEksternal'])->name('sertifikat.eksternal.upload');
 
 

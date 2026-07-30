@@ -106,7 +106,7 @@
                                 @forelse($sertifikatsInternal as $sertif)
                                 <tr class="hover:bg-gray-50/80 dark:hover:bg-slate-800/50 transition-colors">
                                     <td class="py-5 px-6">
-                                        <div class="flex flex-col gap-1 cursor-pointer group" @click="previewPdf('{{ $sertif->image_path ? Storage::url($sertif->image_path) : '' }}')">
+                                        <div class="flex flex-col gap-1 cursor-pointer group" @click="previewPdf('{{ route('sertifikat.view', $sertif->materi_id) }}?type=depan')">
                                             <div class="flex items-center gap-4">
                                                 <div class="w-9 h-9 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-lg flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/30">
                                                     <i class="fa-solid fa-building-circle-check"></i>
@@ -126,8 +126,11 @@
                                     </td>
                                     <td class="py-5 px-6 text-right">
                                         @if($sertif->status === 'Disetujui')
-                                            <a href="{{ $sertif->image_path ? Storage::url($sertif->image_path) : '#' }}" download class="inline-block text-blue-600 hover:text-blue-700 transition p-2">
-                                                <i class="fa-solid fa-download"></i>
+                                            <a href="{{ route('sertifikat.view', $sertif->materi_id) }}?type=depan&print=true" target="_blank" class="inline-block text-blue-600 hover:text-blue-700 transition p-2" title="Cetak Sertifikat Depan">
+                                                <i class="fa-solid fa-print"></i>
+                                            </a>
+                                            <a href="{{ route('sertifikat.view', $sertif->materi_id) }}?type=belakang&print=true" target="_blank" class="inline-block text-blue-600 hover:text-blue-700 transition p-2" title="Cetak Sertifikat Belakang">
+                                                <i class="fa-solid fa-print"></i>
                                             </a>
                                         @else
                                             <button class="text-gray-300 p-2 cursor-not-allowed" disabled>
