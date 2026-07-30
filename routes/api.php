@@ -149,6 +149,11 @@ Route::middleware($apiAuthMiddleware)->group(function () {
         //Detail Leaderboard
         Route::get('/leaderboard/data', [LeaderboardController::class, 'getLeaderboardDataApi']);
 
+        // Template Sertifikat (SuperAdmin Only)
+        Route::prefix('sertifikat')->group(function () {
+            Route::post('/master', [SertifikatController::class, 'uploadMasterSertifikat']);
+        });
+
     });
 
     Route::middleware(['role:super_admin,admin', 'no.impersonate'])->prefix('admin')->group(function () {

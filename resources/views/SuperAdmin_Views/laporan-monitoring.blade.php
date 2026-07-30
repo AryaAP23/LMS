@@ -728,7 +728,11 @@
 
                 try {
                     const token = localStorage.getItem('access_token') || '';
-                    const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+                    const headers = { 
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    };
+                    if (token) headers['Authorization'] = `Bearer ${token}`;
 
                     // Fetch Depan
                     const resDepan = await fetch(`/api/admin/sertifikat/generate/${userId}/${materiId}?type=depan`, { headers });

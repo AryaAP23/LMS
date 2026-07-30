@@ -668,4 +668,45 @@ class SertifikatController extends Controller
             return redirect()->back()->with('error', 'Gagal mengunggah sertifikat: ' . $e->getMessage())->withInput();
         }
     }
+
+    public function uploadMasterSertifikat(\Illuminate\Http\Request $request)
+    {
+        $request->validate([
+            'master_depan' => 'nullable|image|mimes:png|max:5120',
+            'master_belakang' => 'nullable|image|mimes:png|max:5120',
+        ], [
+            'mimes' => 'File harus berformat PNG.',
+            'max' => 'Ukuran file maksimal 5MB.'
+        ]);
+
+        $dir = 'materi/Sertifikat';
+        $disk = config('filesystems.default', 'local');
+        $uploaded = [];
+
+        try {
+            if ($request->hasFile('master_depan')) {
+                $request->file('master_depan')->storeAs($dir, 'Master_Sertifikat_Depan.png', $disk);
+                $uploaded[] = 'Bagian Depan';
+            }
+
+            if ($request->hasFile('master_belakang')) {
+                $request->file('master_belakang')->storeAs($dir, 'Master_Sertifikat_Belakang.png', $disk);
+                $uploaded[] = 'Bagian Belakang';
+            }
+
+            if (count($uploaded) === 0) {
+                return response()->json(['success' => false, 'message' => 'Tidak ada file yang diunggah'], 400);
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Template ' . implode(' & ', $uploaded) . ' berhasil diperbarui',
+            ]);
+        } catch (\Exception $e) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Gagal mengunggah file: ' . $e->getMessage()
+            ], 500);
+        }
+    }
 }

@@ -113,6 +113,11 @@ Route::middleware($authMiddleware)->group(function () {
                 return view('SuperAdmin_Views.manajemen-kategori');
             })->name('manajemen-kategori');
 
+            // Template Sertifikat Khusus SuperAdmin
+            Route::get('/template-sertifikat', function () {
+                return view('SuperAdmin_Views.template-sertifikat');
+            })->name('template-sertifikat');
+
             // // Manajemen Media
             // Route::get('/manajemen-pelatihan', [\App\Http\Controllers\Api\ManajemenPelatihanController::class, 'index'])->name('manajemen-pelatihan');
             // Route::get('/arsip-pelatihan', [\App\Http\Controllers\Api\ManajemenPelatihanController::class, 'archiveIndex'])->name('pelatihan.arsip');
