@@ -120,12 +120,12 @@
                                 <div x-show="previewLoading" class="absolute inset-0 z-10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm flex items-center justify-center rounded-2xl">
                                     <i class="fa-solid fa-circle-notch fa-spin text-2xl text-blue-500"></i>
                                 </div>
-                                <img 
-                                    :src="previewSertifikatUrl || '{{ Storage::url('materi/Sertifikat/Master_Sertifikat_Depan.png') }}'" 
-                                    class="w-full h-auto transition-all duration-500 shadow-lg"
-                                    alt="Master Sertifikat Depan"
-                                    onerror="this.onerror=null; this.src='https://via.placeholder.com/800x600?text=Gambar+Sertifikat+Depan+Tidak+Ditemukan';"
-                                >
+                                <iframe 
+                                    :srcdoc="previewSertifikatUrl || '<img src=\'{{ Storage::url('materi/Sertifikat/Master_Sertifikat_Depan.png') }}\' style=\'width:100%;height:auto;\'>'" 
+                                    class="w-full h-[600px] transition-all duration-500 shadow-lg bg-white"
+                                    title="Master Sertifikat Depan"
+                                    frameborder="0"
+                                ></iframe>
                             </div>
                         </div>
 
@@ -136,12 +136,12 @@
                                 <div x-show="previewLoading" class="absolute inset-0 z-10 bg-white/50 dark:bg-slate-900/50 backdrop-blur-sm flex items-center justify-center rounded-2xl">
                                     <i class="fa-solid fa-circle-notch fa-spin text-2xl text-blue-500"></i>
                                 </div>
-                                <img 
-                                    :src="previewSertifikatUrlBelakang || '{{ Storage::url('materi/Sertifikat/Master_Sertifikat_Belakang.png') }}'" 
-                                    class="w-full h-auto transition-all duration-500 shadow-lg"
-                                    alt="Master Sertifikat Belakang"
-                                    onerror="this.onerror=null; this.src='https://via.placeholder.com/800x600?text=Gambar+Sertifikat+Belakang+Tidak+Ditemukan';"
-                                >
+                                <iframe 
+                                    :srcdoc="previewSertifikatUrlBelakang || '<img src=\'{{ Storage::url('materi/Sertifikat/Master_Sertifikat_Belakang.png') }}\' style=\'width:100%;height:auto;\'>'" 
+                                    class="w-full h-[600px] transition-all duration-500 shadow-lg bg-white"
+                                    title="Master Sertifikat Belakang"
+                                    frameborder="0"
+                                ></iframe>
                             </div>
                         </div>
                     </div>
@@ -288,9 +288,8 @@ function kelolaTtdData() {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if(responseDepan.ok) {
-                    const blobDepan = await responseDepan.blob();
-                    if(this.previewSertifikatUrl) URL.revokeObjectURL(this.previewSertifikatUrl);
-                    this.previewSertifikatUrl = URL.createObjectURL(blobDepan);
+                    const htmlDepan = await responseDepan.text();
+                    this.previewSertifikatUrl = htmlDepan;
                 }
 
                 // Fetch Belakang
@@ -298,9 +297,8 @@ function kelolaTtdData() {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if(responseBelakang.ok) {
-                    const blobBelakang = await responseBelakang.blob();
-                    if(this.previewSertifikatUrlBelakang) URL.revokeObjectURL(this.previewSertifikatUrlBelakang);
-                    this.previewSertifikatUrlBelakang = URL.createObjectURL(blobBelakang);
+                    const htmlBelakang = await responseBelakang.text();
+                    this.previewSertifikatUrlBelakang = htmlBelakang;
                 }
 
             } catch (e) {

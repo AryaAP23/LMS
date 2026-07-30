@@ -161,7 +161,7 @@
                                     <div x-show="sertifikatPreviewLoading" class="flex items-center justify-center py-12">
                                         <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-500"></i>
                                     </div>
-                                    <img x-show="!sertifikatPreviewLoading && sertifikatPreviewUrl" :src="sertifikatPreviewUrl" class="w-full h-auto transition-all duration-500" alt="Pratinjau Sertifikat">
+                                    <iframe x-show="!sertifikatPreviewLoading && sertifikatPreviewUrl" :srcdoc="sertifikatPreviewUrl" class="w-full h-[300px] transition-all duration-500 bg-white" title="Pratinjau Sertifikat" frameborder="0"></iframe>
                                     <p x-show="!sertifikatPreviewLoading && !sertifikatPreviewUrl" class="text-xs text-gray-400 italic text-center py-8">Gagal memuat pratinjau.</p>
                                     <div x-show="sertifikatPreviewUrl" class="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                         <i class="fa-solid fa-expand text-white text-xl"></i>
@@ -300,8 +300,8 @@
                     console.log('Certificate preview response:', { ok: res.ok, status: res.status });
                     
                     if (res.ok) {
-                        const blob = await res.blob();
-                        this.sertifikatPreviewUrl = URL.createObjectURL(blob);
+                        const html = await res.text();
+                        this.sertifikatPreviewUrl = html;
                     } else {
                         console.error('Failed to fetch certificate: HTTP', res.status);
                     }
