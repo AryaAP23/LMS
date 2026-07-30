@@ -239,53 +239,14 @@ class SertifikatController extends Controller
                 $fileName = "{$namaMateri}_{$namaUser}_{$tanggal}.pdf";
                 
                 $requestDepan = Request::create('/', 'GET', ['type' => 'depan']);
-                $imgDepanResponse = $this->generateUserSertifikat($requestDepan, $user->user_id, $materi->materi_id);
-                
-                if ($imgDepanResponse->getStatusCode() !== 200) {
-                    $errorMsg = $imgDepanResponse->getContent();
-                    $decoded = json_decode($errorMsg, true);
-                    if (json_last_error() === JSON_ERROR_NONE && isset($decoded['message'])) {
-                        $errorMsg = $decoded['message'];
-                    }
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Gagal membuat gambar sertifikat depan: ' . $errorMsg
-                    ], 500);
-                }
-                $imgDepanBase64 = base64_encode($imgDepanResponse->getContent());
+                $viewDepan = $this->generateUserSertifikat($requestDepan, $user->user_id, $materi->materi_id);
+                $htmlDepan = $viewDepan->render();
                 
                 $requestBelakang = Request::create('/', 'GET', ['type' => 'belakang']);
-                $imgBelakangResponse = $this->generateUserSertifikat($requestBelakang, $user->user_id, $materi->materi_id);
+                $viewBelakang = $this->generateUserSertifikat($requestBelakang, $user->user_id, $materi->materi_id);
+                $htmlBelakang = $viewBelakang->render();
                 
-                if ($imgBelakangResponse->getStatusCode() !== 200) {
-                    $errorMsg = $imgBelakangResponse->getContent();
-                    $decoded = json_decode($errorMsg, true);
-                    if (json_last_error() === JSON_ERROR_NONE && isset($decoded['message'])) {
-                        $errorMsg = $decoded['message'];
-                    }
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Gagal membuat gambar sertifikat belakang: ' . $errorMsg
-                    ], 500);
-                }
-                $imgBelakangBase64 = base64_encode($imgBelakangResponse->getContent());
-                
-                $html = '
-                    <html>
-                    <head>
-                        <style>
-                            @page { margin: 0px; size: A4 landscape; }
-                            body { margin: 0px; padding: 0px; }
-                            img { width: 100%; height: 100%; object-fit: contain; }
-                        </style>
-                    </head>
-                    <body>
-                        <img src="data:image/png;base64,' . $imgDepanBase64 . '" />
-                        <div style="page-break-before: always;"></div>
-                        <img src="data:image/png;base64,' . $imgBelakangBase64 . '" />
-                    </body>
-                    </html>
-                ';
+                $html = $htmlDepan . '<div style="page-break-before: always;"></div>' . $htmlBelakang;
                 
                 $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadHTML($html)->setPaper('a4', 'landscape');
                 
