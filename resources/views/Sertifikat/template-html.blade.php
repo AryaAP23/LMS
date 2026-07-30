@@ -41,7 +41,7 @@
                 @php
                     $unitKerja = 'Unit Kerja';
                     if (isset($user) && $user) {
-                        $unitKerja = $user->unitKerjas->pluck('nama_unit_kerja')->join(', ') ?: 'Unit Kerja';
+                        $unitKerja = $user->unitKerjas->pluck('unit_name')->join(', ') ?: 'Unit Kerja';
                     }
                     
                     $nilaiStr = null;
