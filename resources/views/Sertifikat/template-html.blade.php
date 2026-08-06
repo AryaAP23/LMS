@@ -12,12 +12,14 @@
             body { background: white; margin: 0; padding: 0; }
             .border-\[20px\] { border-width: 15px !important; }
             @page { size: landscape; margin: 0; }
+            .page-break { page-break-before: always; }
         }
     </style>
 </head>
-<body class="bg-gray-100 flex justify-center items-center min-h-screen p-8">
+<body class="bg-gray-100 flex flex-col items-center justify-center min-h-screen p-8 gap-8">
 
-    <div class="w-[1024px] p-[50px] bg-white shadow-2xl relative mx-auto">
+    @if($type === 'depan' || $type === 'full')
+    <div class="w-[1024px] p-[50px] bg-white shadow-2xl relative mx-auto page-break-inside-avoid">
         {{-- Border and Background --}}
         <div class="border-[20px] border-[#0C5280] p-[25px] h-[600px] relative z-10 flex flex-col items-center justify-between">
             
@@ -31,8 +33,8 @@
 
             {{-- Body --}}
             <div class="text-center w-full mt-4 flex-1 flex flex-col justify-center items-center">
-                <p class="font-bold text-gray-800 tracking-wider">
-                    LEMBAGA PELATIHAN CITRA HUSADA
+                <p class="font-bold text-gray-800 tracking-wider uppercase">
+                    RUMAH SAKIT CITRA HUSADA JEMBER
                 </p>
                 
                 <h1 class="font-normal text-[48px] text-[#0C5280] my-4 leading-none">
@@ -100,6 +102,58 @@
 
         </div>
     </div>
+    @endif
+
+    @if($type === 'belakang' || $type === 'full')
+    <div class="w-[1024px] p-[50px] bg-white shadow-2xl relative mx-auto @if($type === 'full') page-break @endif page-break-inside-avoid mt-4 print:mt-0">
+        {{-- Border and Background --}}
+        <div class="border-[20px] border-[#0C5280] p-[25px] h-[600px] relative z-10 flex flex-col items-center">
+            
+            {{-- Watermark Background --}}
+            <div class="absolute inset-0 bg-[url('https://image.ibb.co/ckrVv7/water_mark_logo.png')] bg-contain bg-center bg-no-repeat opacity-10 -z-10"></div>
+
+            <div class="w-full h-full p-8 text-left">
+                <h2 class="text-2xl font-bold text-[#0C5280] mb-6 text-center border-b-2 border-[#0C5280] pb-2">TRANSKRIP PELATIHAN</h2>
+                
+                <table class="w-full mb-6">
+                    <tr>
+                        <td class="py-1 font-bold w-48 text-gray-700">Nama Peserta</td>
+                        <td class="py-1 text-gray-600">: {{ $namaUser ?? 'Nama Peserta' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 font-bold w-48 text-gray-700">Judul Pelatihan</td>
+                        <td class="py-1 text-gray-600">: {{ $judulMateri ?? 'Judul Pelatihan' }}</td>
+                    </tr>
+                    <tr>
+                        <td class="py-1 font-bold w-48 text-gray-700">Tanggal Pelatihan</td>
+                        <td class="py-1 text-gray-600">: {{ $tanggalMateri ?? '-' }}</td>
+                    </tr>
+                </table>
+
+                <h3 class="text-lg font-bold text-gray-800 mb-3">Daftar Materi & Pencapaian</h3>
+                <table class="w-full border-collapse border border-gray-300">
+                    <thead>
+                        <tr class="bg-gray-100 text-gray-800">
+                            <th class="border border-gray-300 px-4 py-2 text-left w-12">No.</th>
+                            <th class="border border-gray-300 px-4 py-2 text-left">Keterangan</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="border border-gray-300 px-4 py-3 text-center text-gray-600">1</td>
+                            <td class="border border-gray-300 px-4 py-3 text-gray-600">Penyelesaian Modul Pelatihan</td>
+                        </tr>
+                        <tr>
+                            <td class="border border-gray-300 px-4 py-3 text-center text-gray-600">2</td>
+                            <td class="border border-gray-300 px-4 py-3 text-gray-600">Evaluasi dan Ujian (Post-Test)</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+        </div>
+    </div>
+    @endif
 
     {{-- Print Script --}}
     <script>
