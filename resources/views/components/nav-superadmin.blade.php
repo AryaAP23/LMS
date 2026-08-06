@@ -64,6 +64,9 @@
             Laporan & Monitoring
         </a>
 
+
+
+
         <!-- LOG -->
         <a href="/log-aktivitas" class="flex items-center gap-3 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200
         {{ request()->is('log-aktivitas*') ? $active : $inactive }}">

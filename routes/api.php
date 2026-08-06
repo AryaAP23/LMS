@@ -149,6 +149,8 @@ Route::middleware($apiAuthMiddleware)->group(function () {
         //Detail Leaderboard
         Route::get('/leaderboard/data', [LeaderboardController::class, 'getLeaderboardDataApi']);
 
+
+
     });
 
     Route::middleware(['role:super_admin,admin', 'no.impersonate'])->prefix('admin')->group(function () {

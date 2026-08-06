@@ -450,7 +450,7 @@
                                             <h4 class="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase">Bagian Depan</h4>
                                             <span class="text-xs font-bold text-gray-400">Halaman 1 dari 2</span>
                                         </div>
-                                        <img :src="sertifikatDepanUrl" class="w-full h-auto rounded-lg shadow-lg border border-gray-200 dark:border-slate-700" alt="Sertifikat Depan">
+                                        <iframe :srcdoc="sertifikatDepanUrl" class="w-full h-[600px] rounded-lg shadow-lg border border-gray-200 dark:border-slate-700 bg-white" title="Sertifikat Depan" frameborder="0"></iframe>
                                     </div>
                                     
                                     <!-- Slide Bagian Belakang -->
@@ -459,7 +459,7 @@
                                             <h4 class="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase">Bagian Belakang</h4>
                                             <span class="text-xs font-bold text-gray-400">Halaman 2 dari 2</span>
                                         </div>
-                                        <img :src="sertifikatBelakangUrl" class="w-full h-auto rounded-lg shadow-lg border border-gray-200 dark:border-slate-700" alt="Sertifikat Belakang">
+                                        <iframe :srcdoc="sertifikatBelakangUrl" class="w-full h-[600px] rounded-lg shadow-lg border border-gray-200 dark:border-slate-700 bg-white" title="Sertifikat Belakang" frameborder="0"></iframe>
                                     </div>
                                 </div>
 
@@ -728,22 +728,24 @@
 
                 try {
                     const token = localStorage.getItem('access_token') || '';
-                    const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+                    const headers = { 
+                        'Accept': 'application/json',
+                        'X-Requested-With': 'XMLHttpRequest'
+                    };
+                    if (token) headers['Authorization'] = `Bearer ${token}`;
 
                     // Fetch Depan
                     const resDepan = await fetch(`/api/admin/sertifikat/generate/${userId}/${materiId}?type=depan`, { headers });
                     if(resDepan.ok) {
-                        const blobDepan = await resDepan.blob();
-                        if(this.sertifikatDepanUrl) URL.revokeObjectURL(this.sertifikatDepanUrl);
-                        this.sertifikatDepanUrl = URL.createObjectURL(blobDepan);
+                        const htmlDepan = await resDepan.text();
+                        this.sertifikatDepanUrl = htmlDepan;
                     }
 
                     // Fetch Belakang
                     const resBelakang = await fetch(`/api/admin/sertifikat/generate/${userId}/${materiId}?type=belakang`, { headers });
                     if(resBelakang.ok) {
-                        const blobBelakang = await resBelakang.blob();
-                        if(this.sertifikatBelakangUrl) URL.revokeObjectURL(this.sertifikatBelakangUrl);
-                        this.sertifikatBelakangUrl = URL.createObjectURL(blobBelakang);
+                        const htmlBelakang = await resBelakang.text();
+                        this.sertifikatBelakangUrl = htmlBelakang;
                     }
                 } catch(e) {
                     console.error('Error fetching certificate:', e);
