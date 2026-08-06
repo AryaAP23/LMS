@@ -364,58 +364,10 @@
                 </div>
                 
                 <div x-show="!sertifikatLoading" class="w-full">
-                    <!-- PDF Viewer if sertifikatPdfUrl is set -->
+                    <!-- Viewer for both saved PDF/Image and generated Blade HTML -->
                     <template x-if="sertifikatPdfUrl">
                         <div class="w-full h-[65vh] rounded-xl overflow-hidden border dark:border-slate-800 bg-white dark:bg-slate-900">
                             <iframe :src="sertifikatPdfUrl" class="w-full h-full" frameborder="0"></iframe>
-                        </div>
-                    </template>
-
-                    <!-- Slider view if it's dynamic generation -->
-                    <template x-if="!sertifikatPdfUrl">
-                        <div class="relative max-w-3xl mx-auto group">
-                            <!-- Slide Container -->
-                            <div class="relative overflow-hidden w-full">
-                                <!-- Slide Bagian Depan -->
-                                <div x-show="currentSlide === 'depan'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform translate-x-8" x-transition:enter-end="opacity-100 transform translate-x-0" class="w-full">
-                                    <div class="flex items-center justify-between mb-3">
-                                        <h4 class="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase">Bagian Depan</h4>
-                                        <span class="text-xs font-bold text-gray-400">Halaman 1 dari 2</span>
-                                    </div>
-                                    <img :src="sertifikatDepanUrl" class="w-full h-auto rounded-lg shadow-lg border border-gray-200 dark:border-slate-700" alt="Sertifikat Depan">
-                                </div>
-                                
-                                <!-- Slide Bagian Belakang -->
-                                <div x-show="currentSlide === 'belakang'" x-transition:enter="transition ease-out duration-300" x-transition:enter-start="opacity-0 transform -translate-x-8" x-transition:enter-end="opacity-100 transform translate-x-0" class="w-full" x-cloak>
-                                    <div class="flex items-center justify-between mb-3">
-                                        <h4 class="text-xs font-bold text-gray-600 dark:text-gray-400 uppercase">Bagian Belakang</h4>
-                                        <span class="text-xs font-bold text-gray-400">Halaman 2 dari 2</span>
-                                    </div>
-                                    <img :src="sertifikatBelakangUrl" class="w-full h-auto rounded-lg shadow-lg border border-gray-200 dark:border-slate-700" alt="Sertifikat Belakang">
-                                </div>
-                            </div>
-
-                            <!-- Tombol Navigasi Kiri -->
-                            <button type="button" 
-                                x-show="currentSlide === 'belakang'"
-                                @click="currentSlide = 'depan'"
-                                class="absolute left-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white dark:bg-slate-900/80 dark:hover:bg-slate-900 text-gray-800 dark:text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition active:scale-95 border dark:border-slate-700">
-                                <i class="fa-solid fa-chevron-left text-sm"></i>
-                            </button>
-
-                            <!-- Tombol Navigasi Kanan -->
-                            <button type="button" 
-                                x-show="currentSlide === 'depan'"
-                                @click="currentSlide = 'belakang'"
-                                class="absolute right-4 top-1/2 -translate-y-1/2 bg-white/80 hover:bg-white dark:bg-slate-900/80 dark:hover:bg-slate-900 text-gray-800 dark:text-white w-10 h-10 rounded-full flex items-center justify-center shadow-lg transition active:scale-95 border dark:border-slate-700">
-                                <i class="fa-solid fa-chevron-right text-sm"></i>
-                            </button>
-                            
-                            <!-- Indicator dots under the slide -->
-                            <div class="flex justify-center gap-2 mt-4">
-                                <button type="button" @click="currentSlide = 'depan'" :class="currentSlide === 'depan' ? 'bg-blue-600 w-6' : 'bg-gray-300 dark:bg-slate-700 w-2'" class="h-2 rounded-full transition-all duration-300"></button>
-                                <button type="button" @click="currentSlide = 'belakang'" :class="currentSlide === 'belakang' ? 'bg-blue-600 w-6' : 'bg-gray-300 dark:bg-slate-700 w-2'" class="h-2 rounded-full transition-all duration-300"></button>
-                            </div>
                         </div>
                     </template>
                 </div>
@@ -630,36 +582,12 @@
                     return;
                 }
 
-                this.sertifikatLoading = true;
-                this.sertifikatDepanUrl = null;
-                this.sertifikatBelakangUrl = null;
+                this.sertifikatLoading = false;
                 const userId = report.user_id;
                 const materiId = report.materi_id;
-
-                try {
-                    const token = localStorage.getItem('access_token') || '';
-                    const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
-
-                    // Fetch Depan
-                    const resDepan = await fetch(`/api/admin/sertifikat/generate/${userId}/${materiId}?type=depan`, { headers });
-                    if(resDepan.ok) {
-                        const blobDepan = await resDepan.blob();
-                        if(this.sertifikatDepanUrl) URL.revokeObjectURL(this.sertifikatDepanUrl);
-                        this.sertifikatDepanUrl = URL.createObjectURL(blobDepan);
-                    }
-
-                    // Fetch Belakang
-                    const resBelakang = await fetch(`/api/admin/sertifikat/generate/${userId}/${materiId}?type=belakang`, { headers });
-                    if(resBelakang.ok) {
-                        const blobBelakang = await resBelakang.blob();
-                        if(this.sertifikatBelakangUrl) URL.revokeObjectURL(this.sertifikatBelakangUrl);
-                        this.sertifikatBelakangUrl = URL.createObjectURL(blobBelakang);
-                    }
-                } catch(e) {
-                    console.error('Error fetching certificate:', e);
-                } finally {
-                    this.sertifikatLoading = false;
-                }
+                
+                // Set URL iframe langsung ke endpoint blade view
+                this.sertifikatPdfUrl = `/api/admin/sertifikat/generate/${userId}/${materiId}`;
             }
         }));
     });

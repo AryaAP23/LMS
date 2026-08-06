@@ -157,14 +157,29 @@
                                     <i class="fa-regular fa-image text-gray-400 transition-colors"></i>
                                     <h4 class="text-xs font-bold text-gray-800 dark:text-white uppercase tracking-widest transition-colors">Pratinjau Sertifikat</h4>
                                 </div>
-                                <div class="relative group cursor-pointer overflow-hidden rounded-xl border dark:border-slate-800 transition-colors min-h-[120px]">
-                                    <div x-show="sertifikatPreviewLoading" class="flex items-center justify-center py-12">
+                                <div class="relative group overflow-hidden rounded-xl border dark:border-slate-800 transition-colors w-full bg-slate-50 dark:bg-slate-900"
+                                    x-data="{ scale: 1, initScale() { 
+                                        const observer = new ResizeObserver(entries => { 
+                                            this.scale = entries[0].contentRect.width / 1050; 
+                                        }); 
+                                        observer.observe(this.$refs.previewContainer); 
+                                    }}"
+                                    x-init="initScale()"
+                                    x-ref="previewContainer"
+                                    :style="`height: ${742 * scale}px;`">
+                                    
+                                    <div x-show="sertifikatPreviewLoading" class="absolute inset-0 flex items-center justify-center z-10 bg-white/50 dark:bg-slate-900/50">
                                         <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-500"></i>
                                     </div>
-                                    <img x-show="!sertifikatPreviewLoading && sertifikatPreviewUrl" :src="sertifikatPreviewUrl" class="w-full h-auto transition-all duration-500" alt="Pratinjau Sertifikat">
-                                    <p x-show="!sertifikatPreviewLoading && !sertifikatPreviewUrl" class="text-xs text-gray-400 italic text-center py-8">Gagal memuat pratinjau.</p>
-                                    <div x-show="sertifikatPreviewUrl" class="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                                        <i class="fa-solid fa-expand text-white text-xl"></i>
+                                    
+                                    <iframe x-show="!sertifikatPreviewLoading && sertifikatPreviewUrl" 
+                                            :src="sertifikatPreviewUrl" 
+                                            class="absolute top-0 left-0 border-0" 
+                                            :style="`width: 1050px; height: 742px; transform: scale(${scale}); transform-origin: top left;`"
+                                            frameborder="0"></iframe>
+                                            
+                                    <div x-show="!sertifikatPreviewLoading && !sertifikatPreviewUrl" class="absolute inset-0 flex items-center justify-center">
+                                        <p class="text-xs text-gray-400 italic text-center">Gagal memuat pratinjau.</p>
                                     </div>
                                 </div>
                             </div>
@@ -283,33 +298,19 @@
                     isMatch: this.status === 'Belum Disetujui',
                     disabled: this.status !== 'Belum Disetujui' || this.isSubmitting
                 });
-                try {
-                    const accessToken = localStorage.getItem('access_token');
-                    const headers = {
-                        'X-Requested-With': 'XMLHttpRequest'
-                    };
-                    if (accessToken) {
-                        headers['Authorization'] = `Bearer ${accessToken}`;
-                    }
-                    
-                    console.log('Fetching certificate preview from:', apiPreviewUrl);
-                    const res = await fetch(apiPreviewUrl, { 
-                        headers,
-                        credentials: 'same-origin' 
-                    });
-                    console.log('Certificate preview response:', { ok: res.ok, status: res.status });
-                    
-                    if (res.ok) {
-                        const blob = await res.blob();
-                        this.sertifikatPreviewUrl = URL.createObjectURL(blob);
-                    } else {
-                        console.error('Failed to fetch certificate: HTTP', res.status);
-                    }
-                } catch (e) {
-                    console.error('Failed to load certificate preview:', e);
-                } finally {
+                
+                // Initialize validation state
+                this.isSubmitting = false;
+
+                // Cek status sertifikat jika sudah Disetujui
+                @if($sertifikat->status === 'Disetujui' && $sertifikat->image_path)
+                    this.sertifikatPreviewUrl = '{{ Storage::url($sertifikat->image_path) }}';
                     this.sertifikatPreviewLoading = false;
-                }
+                @else
+                    // Load preview dari API secara langsung
+                    this.sertifikatPreviewUrl = `/api/admin/sertifikat/generate/{{ $sertifikat->user_id }}/{{ $sertifikat->materi_id }}`;
+                    this.sertifikatPreviewLoading = false;
+                @endif
             },
 
             async submitValidasi(action) {

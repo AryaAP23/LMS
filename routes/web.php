@@ -134,6 +134,8 @@ Route::middleware($authMiddleware)->group(function () {
                 return view('Admin_Views.kelola-ttd');
             })->name('kelola-ttd');
 
+            Route::get('/kelola-ttd/preview', [\App\Exports\SertifikatPreviewExport::class, 'preview'])->name('kelola-ttd.preview');
+
             Route::get('/validasi-pelatihan/{sertifikatEksternalId}', [\App\Http\Controllers\Api\LaporanMonitoringController::class, 'showReviewPelatihan'])->name('admin.review-pelatihan');
             
             // Note: Route verifikasi-pelatihan (internal) dipindah ke grup shared super_admin,admin

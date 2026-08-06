@@ -17,6 +17,9 @@ return new class extends Migration
             $table->string('jabatan');
             $table->string('nik')->unique();
             $table->string('ttd_path')->nullable();
+            $table->string('logo_atas_kiri_path')->nullable();
+            $table->string('logo_atas_kanan_path')->nullable();
+            $table->string('logo_background_path')->nullable();
             $table->timestamps();
         });
     }
