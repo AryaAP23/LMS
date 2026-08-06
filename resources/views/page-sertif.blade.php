@@ -106,7 +106,7 @@
                                 @forelse($sertifikatsInternal as $sertif)
                                 <tr class="hover:bg-gray-50/80 dark:hover:bg-slate-800/50 transition-colors">
                                     <td class="py-5 px-6">
-                                        <div class="flex flex-col gap-1 cursor-pointer group" @click="previewPdf('{{ route('sertifikat.view', $sertif->materi_id) }}?type=depan')">
+                                        <div class="flex flex-col gap-1 cursor-pointer group" @click="previewPdf('{{ route('sertifikat.view', $sertif->materi_id) }}?type=full')">
                                             <div class="flex items-center gap-4">
                                                 <div class="w-9 h-9 bg-blue-50 dark:bg-blue-900/20 text-blue-600 rounded-lg flex items-center justify-center shrink-0 border border-blue-100 dark:border-blue-900/30">
                                                     <i class="fa-solid fa-building-circle-check"></i>
@@ -126,10 +126,13 @@
                                     </td>
                                     <td class="py-5 px-6 text-right">
                                         @if($sertif->status === 'Disetujui')
-                                            <a href="{{ route('sertifikat.view', $sertif->materi_id) }}?type=depan&print=true" target="_blank" class="inline-block text-blue-600 hover:text-blue-700 transition p-2" title="Cetak Sertifikat Depan">
+                                            <a href="{{ route('sertifikat.print', ['userId' => $sertif->user_id, 'materiId' => $sertif->materi_id]) }}?type=full&print=true" target="_blank" class="inline-block text-red-500 hover:text-red-600 transition p-2" title="Cetak/Simpan PDF">
+                                                <i class="fa-solid fa-file-pdf text-lg"></i>
+                                            </a>
+                                            <a href="{{ route('sertifikat.print', ['userId' => $sertif->user_id, 'materiId' => $sertif->materi_id]) }}?type=depan&print=true" target="_blank" class="inline-block text-blue-600 hover:text-blue-700 transition p-2" title="Cetak Sertifikat Depan">
                                                 <i class="fa-solid fa-print"></i>
                                             </a>
-                                            <a href="{{ route('sertifikat.view', $sertif->materi_id) }}?type=belakang&print=true" target="_blank" class="inline-block text-blue-600 hover:text-blue-700 transition p-2" title="Cetak Sertifikat Belakang">
+                                            <a href="{{ route('sertifikat.print', ['userId' => $sertif->user_id, 'materiId' => $sertif->materi_id]) }}?type=belakang&print=true" target="_blank" class="inline-block text-blue-600 hover:text-blue-700 transition p-2" title="Cetak Sertifikat Belakang">
                                                 <i class="fa-solid fa-print"></i>
                                             </a>
                                         @else
@@ -216,9 +219,21 @@
             
             <div class="flex items-center justify-between px-8 py-5 border-b dark:border-slate-800">
                 <h3 class="text-sm font-bold text-gray-800 dark:text-white uppercase tracking-tight">Pratinjau Sertifikat</h3>
-                <button @click="openPreviewSertifikat = false" class="text-gray-400 hover:text-red-500 transition-colors">
-                    <i class="fa-solid fa-xmark text-lg"></i>
-                </button>
+                <div class="flex items-center gap-3">
+                    <template x-if="previewUrl">
+                        <a :href="previewUrl" target="_blank" class="px-3 py-2 bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 hover:bg-blue-200 dark:hover:bg-blue-900/50 text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-expand"></i> View Full
+                        </a>
+                    </template>
+                    <template x-if="previewUrl && previewUrl.includes('?type=')">
+                        <a :href="previewUrl + '&print=true'" target="_blank" class="px-4 py-2 bg-red-500 hover:bg-red-600 text-white text-xs font-bold rounded-lg shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf"></i> Print PDF
+                        </a>
+                    </template>
+                    <button @click="openPreviewSertifikat = false" class="text-gray-400 hover:text-red-500 transition-colors ml-2">
+                        <i class="fa-solid fa-xmark text-lg"></i>
+                    </button>
+                </div>
             </div>
 
             <div class="p-6 bg-gray-50 dark:bg-slate-950/30">

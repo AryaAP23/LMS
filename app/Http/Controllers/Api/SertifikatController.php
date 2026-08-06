@@ -295,6 +295,27 @@ class SertifikatController extends Controller
         return $this->generateUserSertifikat($request, $userId, $materiId);
     }
 
+    public function printSertifikat(\Illuminate\Http\Request $request, $userId, $materiId)
+    {
+        $currentUser = auth()->user();
+        
+        // Cek izin: Pemilik sertifikat, atau memiliki role super_admin / admin
+        if ($currentUser->user_id != $userId && !$currentUser->hasAnyRole(['super_admin', 'admin'])) {
+            abort(403, 'Anda tidak memiliki akses ke sertifikat ini.');
+        }
+
+        $sertif = \App\Models\Sertifikat::where('user_id', $userId)
+            ->where('materi_id', $materiId)
+            ->where('status', 'Disetujui')
+            ->first();
+            
+        if (!$sertif) {
+            abort(404, 'Sertifikat tidak ditemukan atau belum disetujui.');
+        }
+
+        return $this->generateUserSertifikat($request, $userId, $materiId);
+    }
+
     public function uploadSertifikatEksternal(Request $request)
     {
         $sertifikatMaxKb = config('upload.sertifikat_max_kb');

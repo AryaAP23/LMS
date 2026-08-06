@@ -54,6 +54,7 @@ Route::middleware($authMiddleware)->group(function () {
     });
     Route::get('/sertifikat', [\App\Http\Controllers\Api\SertifikatController::class, 'showUserSertifikat'])->name('sertifikat.index');
     Route::get('/sertifikat/{materiId}/view', [\App\Http\Controllers\Api\SertifikatController::class, 'viewUserSertifikat'])->name('sertifikat.view');
+    Route::get('/sertifikat/print/{userId}/{materiId}', [\App\Http\Controllers\Api\SertifikatController::class, 'printSertifikat'])->name('sertifikat.print');
     Route::post('/sertifikat/eksternal', [\App\Http\Controllers\Api\SertifikatController::class, 'uploadSertifikatEksternal'])->name('sertifikat.eksternal.upload');
 
 
