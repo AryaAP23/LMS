@@ -13,5 +13,8 @@ class Direktur extends Model
         'jabatan',
         'nip',
         'ttd_path',
+        'logo_atas_kiri_path',
+        'logo_atas_kanan_path',
+        'logo_background_path',
     ];
 }

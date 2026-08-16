@@ -161,7 +161,7 @@
                                     <div x-show="sertifikatPreviewLoading" class="flex items-center justify-center py-12">
                                         <i class="fa-solid fa-spinner fa-spin text-2xl text-blue-500"></i>
                                     </div>
-                                    <iframe x-show="!sertifikatPreviewLoading && sertifikatPreviewUrl" :srcdoc="sertifikatPreviewUrl" class="w-full h-[300px] transition-all duration-500 bg-white" title="Pratinjau Sertifikat" frameborder="0"></iframe>
+                                    <iframe x-show="!sertifikatPreviewLoading && sertifikatPreviewUrl" :srcdoc="sertifikatPreviewUrl" class="w-full transition-all duration-500 bg-white" style="aspect-ratio: 1050 / 742; border: none;" title="Pratinjau Sertifikat" frameborder="0"></iframe>
                                     <p x-show="!sertifikatPreviewLoading && !sertifikatPreviewUrl" class="text-xs text-gray-400 italic text-center py-8">Gagal memuat pratinjau.</p>
                                     <div x-show="sertifikatPreviewUrl" class="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
                                         <i class="fa-solid fa-expand text-white text-xl"></i>
@@ -301,7 +301,7 @@
                     
                     if (res.ok) {
                         const html = await res.text();
-                        this.sertifikatPreviewUrl = html;
+                        this.sertifikatPreviewUrl = this.wrapHtmlForPreview(html);
                     } else {
                         console.error('Failed to fetch certificate: HTTP', res.status);
                     }
@@ -310,6 +310,37 @@
                 } finally {
                     this.sertifikatPreviewLoading = false;
                 }
+            },
+
+            wrapHtmlForPreview(html) {
+                const scaleStyle = `<style>
+                    html, body {
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        overflow: hidden !important;
+                        width: 1050px;
+                        height: 742px;
+                    }
+                    body {
+                        transform-origin: top left;
+                        transform: scale(var(--preview-scale, 1));
+                    }
+                </style>
+                <script>
+                    function fitToViewport() {
+                        var scaleX = window.innerWidth / 1050;
+                        var scaleY = window.innerHeight / 742;
+                        var scale = Math.min(scaleX, scaleY);
+                        document.body.style.setProperty('--preview-scale', scale);
+                    }
+                    window.addEventListener('load', fitToViewport);
+                    window.addEventListener('resize', fitToViewport);
+                <\/script>`;
+
+                if (html.includes('</head>')) {
+                    return html.replace('</head>', scaleStyle + '</head>');
+                }
+                return scaleStyle + html;
             },
 
             async submitValidasi(action) {

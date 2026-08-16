@@ -28,19 +28,22 @@ class SertifikatController extends Controller
     {
         try {
             $request->validate([
-                'name'     => 'required|string|max:255',
-                'jabatan'  => 'required|string|max:255',
-                'nip'      => 'required|string|max:255',
-                'file_ttd' => 'nullable|image|mimes:png,jpg,jpeg|max:' . config('upload.ttd_max_kb')
+                'nama' => 'required|string|max:255',
+                'jabatan' => 'required|string|max:255',
+                'nip' => 'required|string|max:255',
+                'file_ttd' => 'nullable|image|mimes:png,jpg,jpeg|max:' . config('upload.ttd_max_kb'),
+                'file_logo_atas_kiri' => 'nullable|image|mimes:png,jpg,jpeg|max:' . config('upload.ttd_max_kb'),
+                'file_logo_atas_kanan' => 'nullable|image|mimes:png,jpg,jpeg|max:' . config('upload.ttd_max_kb'),
+                'file_logo_background' => 'nullable|image|mimes:png,jpg,jpeg|max:' . config('upload.ttd_max_kb')
             ]);
 
             $direktur = \App\Models\Direktur::first();
-            
+
             if (!$direktur) {
                 $direktur = new \App\Models\Direktur();
             }
 
-            $direktur->nama = $request->name;
+            $direktur->nama = $request->nama;
             $direktur->jabatan = $request->jabatan;
             $direktur->nip = $request->nip;
 
@@ -52,6 +55,27 @@ class SertifikatController extends Controller
 
                 $path = $request->file('file_ttd')->store('sertifikat/ttd');
                 $direktur->ttd_path = $path;
+            }
+
+            if ($request->hasFile('file_logo_atas_kiri')) {
+                if ($direktur->logo_atas_kiri_path && Storage::disk(config('filesystems.default', 'local'))->exists($direktur->logo_atas_kiri_path)) {
+                    Storage::disk(config('filesystems.default', 'local'))->delete($direktur->logo_atas_kiri_path);
+                }
+                $direktur->logo_atas_kiri_path = $request->file('file_logo_atas_kiri')->store('sertifikat/logo');
+            }
+
+            if ($request->hasFile('file_logo_atas_kanan')) {
+                if ($direktur->logo_atas_kanan_path && Storage::disk(config('filesystems.default', 'local'))->exists($direktur->logo_atas_kanan_path)) {
+                    Storage::disk(config('filesystems.default', 'local'))->delete($direktur->logo_atas_kanan_path);
+                }
+                $direktur->logo_atas_kanan_path = $request->file('file_logo_atas_kanan')->store('sertifikat/logo');
+            }
+
+            if ($request->hasFile('file_logo_background')) {
+                if ($direktur->logo_background_path && Storage::disk(config('filesystems.default', 'local'))->exists($direktur->logo_background_path)) {
+                    Storage::disk(config('filesystems.default', 'local'))->delete($direktur->logo_background_path);
+                }
+                $direktur->logo_background_path = $request->file('file_logo_background')->store('sertifikat/logo');
             }
 
             $direktur->save();
@@ -89,14 +113,27 @@ class SertifikatController extends Controller
             $durasi = '10 Jam 0 Menit';
             $namaDir = $nama;
             $jabatanDir = $jabatan;
+            $materiPemateri = 'Nama Pemateri (Preview)';
+            $materiJpl = '2';
             $user = null;
             $materi = null;
             $progress = null;
 
             return view('Sertifikat.template-html', compact(
-                'user', 'materi', 'progress', 'direktur', 
-                'namaUser', 'nomorSurat', 'judulMateri', 
-                'tanggalMateri', 'durasi', 'namaDir', 'jabatanDir', 'type'
+                'user',
+                'materi',
+                'progress',
+                'direktur',
+                'namaUser',
+                'nomorSurat',
+                'judulMateri',
+                'tanggalMateri',
+                'durasi',
+                'namaDir',
+                'jabatanDir',
+                'type',
+                'materiPemateri',
+                'materiJpl'
             ));
 
         } catch (\Exception $e) {
@@ -126,7 +163,9 @@ class SertifikatController extends Controller
             $namaUser = $user ? $user->name : 'Nama Peserta';
             $nomorSurat = $materi ? ($materi->nomor_surat ?? '') : '';
             $judulMateri = $materi ? $materi->judul : 'Judul Pelatihan';
-            
+            $materiPemateri = $materi ? ($materi->nama_pemateri ?? 'Nama Pemateri') : 'Nama Pemateri';
+            $materiJpl = $materi ? ($materi->jam_pelajaran ?? '0') : '0';
+
             $tanggalMateri = '-';
             if ($materi && $materi->tanggal_upload && $materi->tanggal_selesai) {
                 $start = \Carbon\Carbon::parse($materi->tanggal_upload)->format('d M Y');
@@ -148,9 +187,20 @@ class SertifikatController extends Controller
             // RENDER HTML TEMPLATE (MENGGANTIKAN GD)
             // ==========================================
             return view('Sertifikat.template-html', compact(
-                'user', 'materi', 'progress', 'direktur', 
-                'namaUser', 'nomorSurat', 'judulMateri', 
-                'tanggalMateri', 'durasi', 'namaDir', 'jabatanDir', 'type'
+                'user',
+                'materi',
+                'progress',
+                'direktur',
+                'namaUser',
+                'nomorSurat',
+                'judulMateri',
+                'tanggalMateri',
+                'durasi',
+                'namaDir',
+                'jabatanDir',
+                'type',
+                'materiPemateri',
+                'materiJpl'
             ));
 
         } catch (\Exception $e) {
@@ -161,14 +211,14 @@ class SertifikatController extends Controller
     public function showValidasi($userId, $materiId)
     {
         $sertifikat = \App\Models\Sertifikat::with([
-            'user.unitKerjas', 
-            'user.jenisTenaga', 
-            'materi.subMateris', 
+            'user.unitKerjas',
+            'user.jenisTenaga',
+            'materi.subMateris',
             'materi.postTests'
         ])
-        ->where('user_id', $userId)
-        ->where('materi_id', $materiId)
-        ->firstOrFail();
+            ->where('user_id', $userId)
+            ->where('materi_id', $materiId)
+            ->firstOrFail();
 
         $progress = \App\Models\UserProgress::where('user_id', $sertifikat->user_id)
             ->where('materi_id', $sertifikat->materi_id)
@@ -200,7 +250,7 @@ class SertifikatController extends Controller
                 ->where('materi_id', $materiId)
                 ->firstOrFail();
             $action = $request->input('action');
-            
+
             if ($action === 'tolak') {
                 $request->validate([
                     'deskripsi' => 'required|string'
@@ -231,7 +281,7 @@ class SertifikatController extends Controller
                     $materi->nomor_surat = $request->input('nomor_surat');
                     $materi->save();
                 }
-                
+
                 // Hanya tambah JPL jika sebelumnya belum berstatus 'Disetujui' (mencegah duplikasi)
                 $wasNotApproved = $sertifikat->status !== 'Disetujui';
 
@@ -244,13 +294,13 @@ class SertifikatController extends Controller
                     $user->total_jpl += $materi->jam_pelajaran;
                     $user->save();
                 }
-                
+
                 return response()->json([
                     'success' => true,
                     'message' => 'Sertifikat berhasil disetujui dan dibuat.'
                 ]);
             }
-            
+
             return response()->json(['success' => false, 'message' => 'Aksi tidak valid.'], 400);
         } catch (\Illuminate\Validation\ValidationException $e) {
             return response()->json([
@@ -268,26 +318,26 @@ class SertifikatController extends Controller
     public function showUserSertifikat()
     {
         $user = auth()->user();
-        
+
         $sertifikatsInternal = \App\Models\Sertifikat::with('materi')
             ->where('user_id', $user->user_id)
             ->get();
-            
+
         $sertifikatsEksternal = \App\Models\SertifikatEksternal::where('user_id', $user->user_id)
             ->whereIn('status', ['Disetujui', 'Tidak Disetujui'])
             ->get();
-                    return view('page-sertif', compact('sertifikatsInternal', 'sertifikatsEksternal'));
+        return view('page-sertif', compact('sertifikatsInternal', 'sertifikatsEksternal'));
     }
 
     public function viewUserSertifikat(\Illuminate\Http\Request $request, $materiId)
     {
         $userId = auth()->user()->user_id;
-        
+
         $sertif = \App\Models\Sertifikat::where('user_id', $userId)
             ->where('materi_id', $materiId)
             ->where('status', 'Disetujui')
             ->first();
-            
+
         if (!$sertif) {
             abort(404, 'Sertifikat tidak ditemukan atau belum disetujui.');
         }
@@ -298,7 +348,7 @@ class SertifikatController extends Controller
     public function printSertifikat(\Illuminate\Http\Request $request, $userId, $materiId)
     {
         $currentUser = auth()->user();
-        
+
         // Cek izin: Pemilik sertifikat, atau memiliki role super_admin / admin
         if ($currentUser->user_id != $userId && !$currentUser->hasAnyRole(['super_admin', 'admin'])) {
             abort(403, 'Anda tidak memiliki akses ke sertifikat ini.');
@@ -308,7 +358,7 @@ class SertifikatController extends Controller
             ->where('materi_id', $materiId)
             ->where('status', 'Disetujui')
             ->first();
-            
+
         if (!$sertif) {
             abort(404, 'Sertifikat tidak ditemukan atau belum disetujui.');
         }
@@ -322,23 +372,23 @@ class SertifikatController extends Controller
         $sertifikatMaxMb = round($sertifikatMaxKb / 1024);
 
         $request->validate([
-            'judul'           => 'required|string|max:255',
+            'judul' => 'required|string|max:255',
             'file_sertifikat' => 'required|file|mimes:pdf|max:' . $sertifikatMaxKb,
         ], [
-            'judul.required'              => 'Judul sertifikat wajib diisi.',
-            'file_sertifikat.required'    => 'File sertifikat wajib diunggah.',
-            'file_sertifikat.mimes'       => 'Format file sertifikat harus berupa PDF.',
-            'file_sertifikat.max'         => "Ukuran file sertifikat maksimal adalah {$sertifikatMaxMb}MB.",
+            'judul.required' => 'Judul sertifikat wajib diisi.',
+            'file_sertifikat.required' => 'File sertifikat wajib diunggah.',
+            'file_sertifikat.mimes' => 'Format file sertifikat harus berupa PDF.',
+            'file_sertifikat.max' => "Ukuran file sertifikat maksimal adalah {$sertifikatMaxMb}MB.",
         ]);
 
         try {
             $user = auth()->user();
             $file = $request->file('file_sertifikat');
-            
+
             // Penamaan file unik
             $safeJudul = preg_replace('/[^A-Za-z0-9\-]/', '_', $request->input('judul'));
             $fileName = 'Sertifikat_Eksternal_' . $user->user_id . '_' . time() . '_' . $safeJudul . '.pdf';
-            
+
             // Simpan file ke storage
             $path = 'materi/Sertifikat/SertifikatEksternal/' . $fileName;
             Storage::disk(config('filesystems.default', 'local'))->put($path, file_get_contents($file));
